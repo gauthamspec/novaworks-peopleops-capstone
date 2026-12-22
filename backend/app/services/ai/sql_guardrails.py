@@ -1,0 +1,24 @@
+import re
+from sqlalchemy import text
+
+FORBIDDEN = re.compile(r"\b(insert|update|delete|drop|alter|create|replace|truncate|pragma|attach|detach|grant|revoke|vacuum|call|execute)\b", re.I)
+FORBIDDEN_COLUMNS = {"hashed_password", "bank_account_number", "bank_account_name", "bank_branch", "bank_ifsc", "pan_number", "pan_name", "pan_dob", "date_of_birth", "current_salary_usd", "profile_photo_path", "profile_photo_mime"}
+ALLOWED_TABLES = {"employees", "projects", "employee_projects", "departments", "skills", "employee_skills", "job_history", "leave_balances", "leave_requests", "tickets"}
+
+def validate_select(sql: str) -> str:
+    candidate = sql.strip()
+    if not re.match(r"(?is)^select\b", candidate) or FORBIDDEN.search(candidate):
+        raise ValueError("Only read-only SELECT queries are permitted.")
+    if ";" in candidate.rstrip(";"):
+        raise ValueError("Multiple SQL statements are not permitted.")
+    candidate = candidate.rstrip(";").strip()
+    if re.search(r"--|/\*|\*/", candidate):
+        raise ValueError("SQL comments are not permitted.")
+    tables = re.findall(r"\b(?:from|join)\s+([a-z_][a-z0-9_]*)", candidate, re.I)
+    if not tables or any(t.lower() not in ALLOWED_TABLES for t in tables):
+        raise ValueError("Query references an unsupported table.")
+    if any(re.search(rf"\b{col}\b", candidate, re.I) for col in FORBIDDEN_COLUMNS):
+        raise ValueError("Query requests restricted employee information.")
+    if not re.search(r"\blimit\s+\d+\b", candidate, re.I):
+        candidate += " LIMIT 100"
+    return candidate
