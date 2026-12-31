@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
 import { Sidebar } from "@/components/layout/sidebar";
@@ -22,7 +22,7 @@ import {
   updateProjectCatalogStatus,
 } from "@/lib/api";
 
-export default function EmployeeProjectsPage() {
+function EmployeeProjectsPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [name, setName] = useState("User");
@@ -435,5 +435,14 @@ export default function EmployeeProjectsPage() {
         </div>
       </section>
     </main>
+  );
+}
+
+
+export default function EmployeeProjectsPage() {
+  return (
+    <Suspense fallback={<div className="p-6">Loading projects...</div>}>
+      <EmployeeProjectsPageContent />
+    </Suspense>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Pencil } from "lucide-react";
 
@@ -31,7 +31,7 @@ const roleClassMap: Record<string, string> = {
   EMPLOYEE: "bg-blue-100 text-blue-700",
 };
 
-export default function EmployeesPage() {
+function EmployeesPageContent() {
   const pageSize = 20;
   const [viewerRole, setViewerRole] = useState<string>("EMPLOYEE");
   const [employees, setEmployees] = useState<Employee[]>([]);
@@ -536,5 +536,13 @@ export default function EmployeesPage() {
         </div>
       </section>
     </main>
+  );
+}
+
+export default function EmployeesPage() {
+  return (
+    <Suspense fallback={<div className="p-6">Loading employees...</div>}>
+      <EmployeesPageContent />
+    </Suspense>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
 import { Sidebar } from "@/components/layout/sidebar";
@@ -20,7 +20,7 @@ import {
   updateEmployee,
 } from "@/lib/api";
 
-export default function NewEmployeePage() {
+function NewEmployeePageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const rawEmployeeId = searchParams.get("employee_id");
@@ -533,5 +533,14 @@ export default function NewEmployeePage() {
         </div>
       </section>
     </main>
+  );
+}
+
+
+export default function NewEmployeePage() {
+  return (
+    <Suspense fallback={<div className="p-6">Loading employee form...</div>}>
+      <NewEmployeePageContent />
+    </Suspense>
   );
 }
