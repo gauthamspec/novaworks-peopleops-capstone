@@ -262,3 +262,26 @@ Copyright (c) Codebasics. All rights reserved.
 A role-aware AI Copilot is available at `/ai-copilot` after login. It adds grounded HR policy retrieval, bounded read-only HR intelligence queries, and HR task tools for leave submission and ticket creation. All chat endpoints require the existing JWT authentication.
 
 See [`docs/ai_architecture.md`](docs/ai_architecture.md), [`docs/ai_permissions_matrix.md`](docs/ai_permissions_matrix.md), and [`docs/ai_eval_results.md`](docs/ai_eval_results.md) for design, security, setup, endpoint contracts, and evaluation checks. Run backend tests from `backend/` with `pytest`.
+
+
+### AI model configuration
+
+The policy assistant and dynamic SQL agent use an OpenAI-compatible chat-completions API.
+Copy `backend/.env.example` to `backend/.env`, then set:
+
+```dotenv
+OPENAI_API_KEY=your_api_key
+OPENAI_BASE_URL=https://api.openai.com/v1
+OPENAI_MODEL=gpt-4o-mini
+```
+
+Keep the key in the backend environment only; never expose it to the frontend or commit it.
+A compatible provider can be selected by changing the base URL and model.
+
+Policy Q&A retrieves excerpts from uploaded HR policy records, asks the model to synthesize
+a concise answer using only those excerpts, and returns source metadata. If evidence does
+not support an answer, the assistant abstains and directs the employee to HR. SQL Q&A
+generates a schema-constrained SELECT query with the model and validates it against table,
+column, statement, and row-limit guardrails before execution. Existing authentication and
+role checks remain in place; manager queries touching employee data must include direct
+report/self scoping. Model-generated mutations are never executed.
