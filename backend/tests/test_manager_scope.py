@@ -6,34 +6,34 @@ import pytest
 from app.services.ai.manager_scope import enforce_manager_scope
 
 
-def test_manager_scope_filters_employees():
+def test_manager_can_access_all_employees():
     sql, params = enforce_manager_scope(
         "SELECT e.id, e.name FROM employees e",
         42,
     )
-    assert "manager_id = :user_id" in sql
-    assert "id = :user_id" in sql
+    assert "FROM employees" in sql
+    assert "manager_id = :user_id" not in sql
     assert params == {"user_id": 42}
 
 
-def test_manager_scope_filters_employee_projects():
+def test_manager_can_access_all_employee_projects():
     sql, params = enforce_manager_scope(
         "SELECT ep.project_id FROM employee_projects ep",
         42,
     )
-    assert "employee_id IN" in sql
-    assert "manager_id = :user_id" in sql
+    assert "FROM employee_projects" in sql
+    assert "employee_id IN" not in sql
     assert params["user_id"] == 42
 
 
-def test_manager_scope_filters_joined_tables():
+def test_manager_can_join_employees_and_projects():
     sql, params = enforce_manager_scope(
         "SELECT e.name, ep.project_id FROM employees e "
         "JOIN employee_projects ep ON ep.employee_id = e.id",
         42,
     )
-    assert sql.count("manager_id = :user_id") >= 2
-    assert "JOIN" in sql
+    assert "JOIN employee_projects" in sql
+    assert "manager_id = :user_id" not in sql
     assert params["user_id"] == 42
 
 
@@ -50,7 +50,7 @@ def test_manager_scope_rejects_multiple_statements():
         )
 
 
-def test_manager_cannot_access_unrelated_employee_records():
+def test_manager_can_access_all_employee_records_in_database():
     connection = sqlite3.connect(":memory:")
     connection.row_factory = sqlite3.Row
 
@@ -76,14 +76,11 @@ def test_manager_cannot_access_unrelated_employee_records():
     rows = connection.execute(sql, params).fetchall()
     employee_ids = [row["id"] for row in rows]
 
-    assert employee_ids == [42, 43]
-    assert 44 not in employee_ids
-    assert 45 not in employee_ids
-
+    assert employee_ids == [42, 43, 44, 45]
     connection.close()
 
 
-def test_manager_project_query_excludes_unrelated_projects():
+def test_manager_can_access_all_employee_projects_in_database():
     connection = sqlite3.connect(":memory:")
     connection.row_factory = sqlite3.Row
 
@@ -123,6 +120,132 @@ def test_manager_project_query_excludes_unrelated_projects():
     assert [(row["employee_id"], row["project_id"]) for row in rows] == [
         (42, 100),
         (43, 101),
+        (45, 102),
     ]
 
     connection.close()
+
+@pytest.mark.parametrize(
+    "table",
+    ["employee_skills", "job_history", "leave_balances"],
+)
+def test_manager_scope_restricts_team_scoped_tables(table):
+    sql, params = enforce_manager_scope(
+        f"SELECT * FROM {table}",
+        42,
+    )
+
+    assert "employee_id IN" in sql
+    assert "manager_id = :user_id" in sql
+    assert params["user_id"] == 42
+
+
+def test_manager_scope_allows_all_pending_leave_requests():
+    sql, params = enforce_manager_scope(
+        "SELECT * FROM leave_requests",
+        42,
+    )
+
+    assert "status = 'PENDING'" in sql
+    assert "employee_id IN" in sql
+    assert "manager_id = :user_id" in sql
+    assert params["user_id"] == 42
+
+
+def test_manager_database_isolation_for_team_tables():
+    connection = sqlite3.connect(":memory:")
+    connection.row_factory = sqlite3.Row
+
+    connection.executescript("""
+        CREATE TABLE employees (
+            id INTEGER PRIMARY KEY,
+            manager_id INTEGER
+        );
+
+        CREATE TABLE job_history (
+            id INTEGER PRIMARY KEY,
+            employee_id INTEGER,
+            designation TEXT
+        );
+
+        INSERT INTO employees VALUES
+            (42, NULL),
+            (43, 42),
+            (44, NULL),
+            (45, 44);
+
+        INSERT INTO job_history VALUES
+            (1, 42, 'Manager'),
+            (2, 43, 'Developer'),
+            (3, 45, 'Architect');
+    """)
+
+    sql, params = enforce_manager_scope(
+        "SELECT employee_id, designation "
+        "FROM job_history ORDER BY employee_id",
+        42,
+    )
+
+    rows = connection.execute(sql, params).fetchall()
+
+    assert [row["employee_id"] for row in rows] == [42, 43]
+
+    connection.close()
+
+
+def test_manager_leave_requests_include_all_pending_but_limit_history():
+    connection = sqlite3.connect(":memory:")
+    connection.row_factory = sqlite3.Row
+
+    connection.executescript("""
+        CREATE TABLE employees (
+            id INTEGER PRIMARY KEY,
+            manager_id INTEGER
+        );
+
+        CREATE TABLE leave_requests (
+            id INTEGER PRIMARY KEY,
+            employee_id INTEGER,
+            status TEXT
+        );
+
+        INSERT INTO employees VALUES
+            (42, NULL),
+            (43, 42),
+            (44, NULL),
+            (45, 44);
+
+        INSERT INTO leave_requests VALUES
+            (1, 42, 'APPROVED'),
+            (2, 43, 'REJECTED'),
+            (3, 45, 'PENDING'),
+            (4, 45, 'APPROVED');
+    """)
+
+    sql, params = enforce_manager_scope(
+        "SELECT employee_id, status FROM leave_requests "
+        "ORDER BY employee_id, id",
+        42,
+    )
+
+    rows = connection.execute(sql, params).fetchall()
+
+    assert [(row["employee_id"], row["status"]) for row in rows] == [
+        (42, "APPROVED"),
+        (43, "REJECTED"),
+        (45, "PENDING"),
+    ]
+
+    connection.close()
+def test_manager_scope_restricts_team_table_inside_cte():
+    sql, params = enforce_manager_scope(
+        "WITH history AS ("
+        "SELECT employee_id, designation FROM job_history"
+        ") "
+        "SELECT * FROM history",
+        42,
+    )
+
+    assert "FROM job_history" in sql
+    assert "manager_id = :user_id" in sql
+    assert params == {"user_id": 42}
