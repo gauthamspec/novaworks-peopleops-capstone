@@ -1,0 +1,62 @@
+[
+  {
+    "test": "leave",
+    "status": "PASS",
+    "evidence": {
+      "answer": "Employees can avail casual, sick, and earned leave as per allocated balances. [S1]",
+      "source": "seed_policy_01.md"
+    }
+  },
+  {
+    "test": "attendance",
+    "status": "PASS",
+    "evidence": {
+      "answer": "Clock-in should be completed before 9:30 AM on working days. [S1]",
+      "source": "seed_policy_02.md"
+    }
+  },
+  {
+    "test": "WFH qualifier",
+    "status": "PASS",
+    "evidence": {
+      "answer": "Work from home requests require manager approval for planned leaves. [S1]",
+      "source": "seed_policy_03.md"
+    }
+  },
+  {
+    "test": "travel deadline",
+    "status": "PASS",
+    "evidence": {
+      "answer": "Travel claims must be submitted within 15 days of return. [S1]",
+      "source": "seed_policy_05.md"
+    }
+  },
+  {
+    "test": "approved devices",
+    "status": "PASS",
+    "evidence": {
+      "answer": "Sensitive company data must be accessed only on approved devices. [S1]",
+      "source": "seed_policy_06.md"
+    }
+  },
+  {
+    "test": "Ticket creation, assignment and status",
+    "status": "PASS",
+    "evidence": "Confirmed assignment and status persisted. Employee denials and own ticket status verified."
+  },
+  {
+    "test": "Admin project and employee lifecycle",
+    "status": "PASS",
+    "evidence": "One project persisted. A synthetic employee was deactivated, reactivated and signed in again."
+  },
+  {
+    "test": "Admin policy upload and scoped summary",
+    "status": "PASS",
+    "evidence": "Uploaded through the authenticated policy API and summarized with the uploaded source."
+  },
+  {
+    "test": "Audit persistence",
+    "status": "PASS",
+    "evidence": "Audit records include actor roles and successful, forbidden and unconfirmed outcomes."
+  }
+]

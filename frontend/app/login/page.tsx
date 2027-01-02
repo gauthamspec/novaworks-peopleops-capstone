@@ -11,8 +11,8 @@ import { Label } from "@/components/ui/label";
 import { login } from "@/lib/api";
 
 export default function LoginPage() {
-  const [email, setEmail] = useState("admin@mock-hrms.dev");
-  const [password, setPassword] = useState("password123");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const router = useRouter();
@@ -64,7 +64,7 @@ export default function LoginPage() {
           </div>
           <CardTitle className="text-2xl font-bold text-white">Welcome</CardTitle>
           <CardDescription className="text-slate-300">
-            Login with seeded credentials to access the workspace.
+            Sign in to access your workspace.
           </CardDescription>
         </CardHeader>
         <CardContent>

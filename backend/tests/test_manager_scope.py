@@ -6,23 +6,23 @@ import pytest
 from app.services.ai.manager_scope import enforce_manager_scope
 
 
-def test_manager_can_access_all_employees():
+def test_manager_employee_scope_is_applied():
     sql, params = enforce_manager_scope(
         "SELECT e.id, e.name FROM employees e",
         42,
     )
     assert "FROM employees" in sql
-    assert "manager_id = :user_id" not in sql
+    assert "manager_id = :user_id" in sql
     assert params == {"user_id": 42}
 
 
-def test_manager_can_access_all_employee_projects():
+def test_manager_assignment_scope_is_applied():
     sql, params = enforce_manager_scope(
         "SELECT ep.project_id FROM employee_projects ep",
         42,
     )
     assert "FROM employee_projects" in sql
-    assert "employee_id IN" not in sql
+    assert "employee_id IN" in sql
     assert params["user_id"] == 42
 
 
@@ -32,8 +32,8 @@ def test_manager_can_join_employees_and_projects():
         "JOIN employee_projects ep ON ep.employee_id = e.id",
         42,
     )
-    assert "JOIN employee_projects" in sql
-    assert "manager_id = :user_id" not in sql
+    assert "FROM employee_projects" in sql
+    assert sql.count("manager_id = :user_id") == 2
     assert params["user_id"] == 42
 
 
@@ -50,7 +50,7 @@ def test_manager_scope_rejects_multiple_statements():
         )
 
 
-def test_manager_can_access_all_employee_records_in_database():
+def test_manager_cannot_access_outside_employees_in_database():
     connection = sqlite3.connect(":memory:")
     connection.row_factory = sqlite3.Row
 
@@ -76,11 +76,11 @@ def test_manager_can_access_all_employee_records_in_database():
     rows = connection.execute(sql, params).fetchall()
     employee_ids = [row["id"] for row in rows]
 
-    assert employee_ids == [42, 43, 44, 45]
+    assert employee_ids == [42, 43]
     connection.close()
 
 
-def test_manager_can_access_all_employee_projects_in_database():
+def test_manager_cannot_access_outside_assignments_in_database():
     connection = sqlite3.connect(":memory:")
     connection.row_factory = sqlite3.Row
 
@@ -120,7 +120,6 @@ def test_manager_can_access_all_employee_projects_in_database():
     assert [(row["employee_id"], row["project_id"]) for row in rows] == [
         (42, 100),
         (43, 101),
-        (45, 102),
     ]
 
     connection.close()
@@ -138,6 +137,18 @@ def test_manager_scope_restricts_team_scoped_tables(table):
     assert "employee_id IN" in sql
     assert "manager_id = :user_id" in sql
     assert params["user_id"] == 42
+
+
+def test_manager_tickets_include_the_team_and_tickets_assigned_to_them():
+    with sqlite3.connect(":memory:") as connection:
+        connection.executescript("""
+            CREATE TABLE employees (id INTEGER, manager_id INTEGER);
+            INSERT INTO employees VALUES (42, NULL), (43, 42), (44, NULL);
+            CREATE TABLE tickets (id INTEGER, employee_id INTEGER, assignee_id INTEGER);
+            INSERT INTO tickets VALUES (1, 43, NULL), (2, 44, 42), (3, 44, NULL);
+        """)
+        sql, params = enforce_manager_scope("SELECT t.id FROM tickets t ORDER BY t.id", 42)
+        assert connection.execute(sql, params).fetchall() == [(1,), (2,)]
 
 
 def test_manager_scope_allows_all_pending_leave_requests():

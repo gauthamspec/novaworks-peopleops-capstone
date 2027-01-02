@@ -1,0 +1,17 @@
+[
+  {
+    "role": "employee",
+    "status": "PASS",
+    "evidence": "Commands and upload controls match the signed-in role."
+  },
+  {
+    "role": "manager",
+    "status": "PASS",
+    "evidence": "Commands and upload controls match the signed-in role."
+  },
+  {
+    "role": "admin",
+    "status": "PASS",
+    "evidence": "Commands and upload controls match the signed-in role."
+  }
+]

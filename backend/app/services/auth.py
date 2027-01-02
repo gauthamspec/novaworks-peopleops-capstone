@@ -7,7 +7,7 @@ from app.core.response import error_response
 from app.core.security import decode_token
 from app.db.session import get_db
 from app.models.employee import Employee
-from app.models.enums import Role
+from app.models.enums import EmployeeStatus, Role
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/token")
 
@@ -29,6 +29,8 @@ async def get_current_user(
     employee = result.scalar_one_or_none()
     if employee is None:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=error_response("USER_NOT_FOUND", "User not found"))
+    if employee.status == EmployeeStatus.INACTIVE:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=error_response("INACTIVE_USER", "This account is inactive"))
     return employee
 
 

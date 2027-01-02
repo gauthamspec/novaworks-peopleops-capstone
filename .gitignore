@@ -1,7 +1,7 @@
 # Env
-backend/.env
-frontend/.env
 .env
+.env.*
+!.env.example
 
 # Python
 __pycache__/
@@ -38,8 +38,23 @@ Thumbs.db
 
 # Local runtime/build artifacts
 frontend/.next/
-backend/storage/hrms.db
-backend/storage/employee-documents/
-backend/storage/profile-photos/
 **/__pycache__/
 *.pyc
+
+# Local runtime data and legacy QA exports
+/backend/storage/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+/*.zip
+/regression-results*/
+/novaworks-regression*.cjs
+/novaworks-v[0-9]*
+/NovaWorks-V*-QA*.pdf
+/run-novaworks-*.cmd
+/PHASE2_README.txt
+/V8_README.txt
+/V9_README.txt

@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "source_payload_sha256": "30D7814393CC23C19539146F7A1531EABAA6561F529754F3E2A3B570936134A7",
+  "source_file_count": 158,
+  "migration": "0017_add_ai_audit_logs",
+  "fresh_synthetic_seed": true,
+  "frontend_login_http": 200,
+  "authenticated_policy_grounded": true,
+  "targeted_run_passes": 9,
+  "procedure": "Fresh archive extraction, Docker Compose build and start, Alembic upgrade, seed, browser entry, authenticated policy request and targeted action checks."
+}

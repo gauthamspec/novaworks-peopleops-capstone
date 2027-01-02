@@ -1,287 +1,48 @@
-<img width="2866" height="1274" alt="image" src="https://github.com/user-attachments/assets/4b4defd5-663f-45d1-b9e3-f9adbcfabbae" />
+# NovaWorks PeopleOps Copilot
 
-# CB Nest
+NovaWorks extends the CodeBasics CB Nest HRMS with cited policy answers, role-scoped HR queries, and confirmed actions through authenticated HRMS APIs. The application uses Next.js, FastAPI, SQLite, and Chroma.
 
-**CB Nest** is a full-stack HR Management System built for hands-on learning. It covers real-world business workflows — employee lifecycle, attendance, leave approvals, payroll, ticketing, and more — using a modern stack (FastAPI + Next.js + Docker). Use it to understand how production-grade HRMS platforms work, and extend it with your own AI features.
+## Run the synthetic demo
 
-> 📖 **New here?** Start with the [Learner Guide](docs/Learner_Guide.md) for a complete walkthrough of the project architecture, database, and how to explore the code.
-
-## Overview
-
-This project provides a working HRMS platform with authentication, employee operations, attendance, leave management, communication features, finance data views, and ticketing workflows.
-
-It is designed as a practical base for AI feature integration (RAG, assistants, agent workflows) without rebuilding core HR modules from scratch.
-
-
-## Tech Stack
-
-- Frontend: Next.js 15, React 19, Tailwind CSS
-- Backend: FastAPI, SQLAlchemy (async), Pydantic v2
-- Database: SQLite
-- Migrations: Alembic
-- Orchestration: Docker Compose
-
-## Features
-
-- JWT auth with role-aware access (ADMIN, MANAGER, EMPLOYEE)
-- Employee directory with search, filters, and pagination
-- Attendance clock in/clock out with status and mode tracking
-- Leave balances and leave request workflow
-- Announcements and polls
-- Team calendar (leaves, WFH, holidays, birthdays)
-- My Profile edits, profile photo upload, job history, documents
-- Finance views (salary, statutory, payroll history)
-- Tickets with assignment, status updates, onboarding tasks
-- HR policy upload/download library
-- Admin/Manager employee document upload flow (APPOINTMENT, TAX, PAYSLIP, OTHER)
-- My Documents with search, view, and download; delete is allowed only for `OTHER` document type
-- Password-protected PDF payslips (DOB in `DD-MM-YY`) for generated and uploaded payslips
-- Notification bell for announcements, polls, ticket assignment, ticket status, leave decision, and employee-document uploads by others (not self-uploads)
-- AI contract stubs (`/api/v1/chat/*`) returning `501` for future implementation
-
-## Repository Structure
-
-```text
-.
-|-- backend/
-|   |-- alembic/
-|   |   |-- versions/
-|   |   `-- env.py
-|   |-- app/
-|   |   |-- api/v1/endpoints/
-|   |   |-- core/
-|   |   |-- db/
-|   |   |-- models/
-|   |   |-- schemas/
-|   |   `-- services/
-|   |-- scripts/
-|   |   `-- seed.py
-|   |-- storage/
-|   |   |-- hr-policies/
-|   |   `-- profile-photos/
-|   |-- .env.example
-|   |-- alembic.ini
-|   |-- Dockerfile
-|   `-- requirements.txt
-|-- frontend/
-|   |-- app/
-|   |   |-- announcements/
-|   |   |-- attendance/
-|   |   |-- dashboard/
-|   |   |-- employees/
-|   |   |-- finance/
-|   |   |-- hr-policies/
-|   |   |-- leaves/
-|   |   |-- login/
-|   |   |-- me/
-|   |   |-- organization/
-|   |   |-- polls/
-|   |   |-- team-calendar/
-|   |   `-- tickets/
-|   |-- components/
-|   |   |-- layout/
-|   |   `-- ui/
-|   |-- lib/
-|   |   `-- api.ts
-|   |-- Dockerfile
-|   |-- middleware.ts
-|   `-- package.json
-|-- docs/
-|   |-- api/
-|   |-- Learner_Guide.md
-|   |-- PRD.md
-|   `-- db_tables_samples.md
-|-- docker-compose.yml
-`-- README.md
-```
-
-## Prerequisites
-
-- **Docker Desktop** (or Docker Engine + Compose v2)
-  - On Windows: install [Docker Desktop](https://www.docker.com/products/docker-desktop/) and ensure the **WSL 2 backend** is enabled
-- **Git**
-
-
-## Quick Start
-
-First-time setup:
-
-```bash
-git clone <repo-url>
-cd HRMS
-cp backend/.env.example backend/.env
-```
-
-
-For PowerShell on Windows:
+Use a fresh copy of the source and Docker Compose v2. From PowerShell:
 
 ```powershell
 Copy-Item backend/.env.example backend/.env
+New-Item -ItemType Directory -Force backend/storage | Out-Null
+$env:HRMS_DEMO_PASSWORD = [Guid]::NewGuid().ToString("N")
+docker compose up -d --build
+docker compose exec api alembic upgrade head
+docker compose exec -e HRMS_DEMO_PASSWORD api python -m scripts.seed
 ```
 
-Then run from repository root:
+Open [the HRMS](http://localhost:3000) or [the API reference](http://localhost:8000/docs). Sign in as `admin@mock-hrms.dev`, `manager@mock-hrms.dev` or `employee@mock-hrms.dev` using the demo password you set. To retrieve it during the demo, use `$env:HRMS_DEMO_PASSWORD` in the same PowerShell session. Seeding requires an empty migrated database. Use a separate copy and distinct ports for an existing HRMS installation.
 
-```bash
-docker-compose up -d --build
-docker-compose exec api alembic -c alembic.ini upgrade head
-docker-compose exec api python scripts/seed.py
-```
+For broader policy synthesis and dynamic SQL, set `OPENAI_API_KEY`, `OPENAI_BASE_URL`, and `OPENAI_MODEL` in `backend/.env`, then recreate the API service. Use a stable private `JWT_SECRET_KEY` across restarts or workers. When unset, the single-process demo generates an ephemeral signing key.
 
-Open:
+## Try the Copilot
 
-- App: `http://localhost:3000`
-- API docs: `http://localhost:8000/docs`
-- API redoc: `http://localhost:8000/redoc`
+- **Ask HR Policy.** Ask what approval is required for work from home or which devices may access sensitive company data. Expand **View policy sources** for the supporting excerpts.
+- **People & Projects.** As an employee, ask “What is the status of my tickets?” or “What is my leave balance?” As a manager, ask “List my direct reports.” As an admin, ask “List ongoing projects.”
+- **Automate HR Task.** Review a command and add `confirm` before submitting. Examples and the administrator policy upload form appear below the chat. To summarize an uploaded policy, use `summarize policy <id>` in **Ask HR Policy**.
 
-Verify everything is working:
+Restore or re-enter your demo password after opening a new shell. Use synthetic records when reproducing QA scenarios.
 
-```bash
-docker-compose ps
-```
+## Verification and handoff
 
-## Default Credentials
+- [Architecture](docs/ai_architecture.md)
+- [Permissions matrix](docs/ai_permissions_matrix.md)
+- [Evaluation results](docs/ai_eval_results.md)
+- [Assignment compliance matrix](docs/assignment_compliance.md)
+- [QA report](docs/qa_report.md)
 
-- Admin: `admin@mock-hrms.dev` / `password123`
-- Manager: `manager@mock-hrms.dev` / `password123`
-- Employee: `employee@mock-hrms.dev` / `password123`
+## Reproduce the model-backed checks
 
-## Configuration
-
-Backend environment file: `backend/.env`
-
-Use `backend/.env.example` as reference. Current key settings:
-
-- `DATABASE_URL=sqlite+aiosqlite:///./storage/hrms.db`
-- `APP_TIMEZONE=Asia/Kolkata`
-- JWT settings (`JWT_SECRET_KEY`, expiry values)
-
-## Common Commands
-
-Start services:
-
-```bash
-docker-compose up -d
-```
-
-Restart API + Web after code changes:
-
-```bash
-docker compose restart api web
-```
-
-Stop services:
-
-```bash
-docker-compose down
-```
-
-Run migrations:
-
-```bash
-docker-compose exec api alembic -c alembic.ini upgrade head
-```
-
-Reseed data:
-
-```bash
-docker-compose exec api python scripts/seed.py
-```
-
-Optional one-time migration (legacy payslip files to DOB-password-protected PDFs):
-
-```bash
-docker compose exec api python scripts/migrate_payslips_to_encrypted_pdf.py
-```
-
-Check containers:
-
-```bash
-docker-compose ps
-```
-
-## Reset Database
-
-On macOS/Linux:
-
-```bash
-docker-compose down
-rm -f backend/storage/hrms.db
-docker-compose up -d --build
-docker-compose exec api alembic -c alembic.ini upgrade head
-docker-compose exec api python scripts/seed.py
-```
-
-On PowerShell:
-
-```powershell
-docker-compose down
-Remove-Item backend\storage\hrms.db -Force -ErrorAction SilentlyContinue
-docker-compose up -d --build
-docker-compose exec api alembic -c alembic.ini upgrade head
-docker-compose exec api python scripts/seed.py
-```
-
-## API Notes
-
-- API base path: `/api/v1`
-- Health checks:
-  - `/health`
-  - `/api/v1/health`
-- Standard response envelope:
-  - Success: `{ "success": true, "data": ..., "error": null }`
-  - Error: `{ "success": false, "data": null, "error": { "code": "...", "message": "..." } }`
-- Document uploads:
-  - Employee self-upload: `POST /api/v1/employees/me/documents`
-  - Employee self-delete: `DELETE /api/v1/employees/me/documents/{document_id}` (`OTHER` type only)
-  - Admin/Manager upload for any employee: `POST /api/v1/employees/{employee_id}/documents`
-  - Admin/Manager payslip upload: `POST /api/v1/employees/{employee_id}/documents/payslip`
-
-## Troubleshooting
-
-- If frontend shows stale build/runtime issues:
-  - `docker-compose restart web`
-- If API changes are not reflected:
-  - `docker-compose restart api`
-- If migration or seed fails:
-  - reset DB using the commands above, then migrate and seed again
-
-## Documentation
-
-- Learner guide: [`Learner_Guide.md`](docs/Learner_Guide.md) — full project walkthrough, architecture, database schema, learning path
-- Product requirements: [`PRD.md`](docs/PRD.md)
-- Database schema reference: [`db_tables_samples.md`](docs/db_tables_samples.md)
-- AI chat endpoint contracts: `docs/api/`
-
-
-Copyright (c) Codebasics. All rights reserved.
-
-
-
-## AI PeopleOps Copilot (Capstone Assignment 5)
-
-A role-aware AI Copilot is available at `/ai-copilot` after login. It adds grounded HR policy retrieval, bounded read-only HR intelligence queries, and HR task tools for leave submission and ticket creation. All chat endpoints require the existing JWT authentication.
-
-See [`docs/ai_architecture.md`](docs/ai_architecture.md), [`docs/ai_permissions_matrix.md`](docs/ai_permissions_matrix.md), and [`docs/ai_eval_results.md`](docs/ai_eval_results.md) for design, security, setup, endpoint contracts, and evaluation checks. Run backend tests from `backend/` with `pytest`.
-
-
-### AI model configuration
-
-The policy assistant and dynamic SQL agent use an OpenAI-compatible chat-completions API.
-Copy `backend/.env.example` to `backend/.env`, then set:
+For local evaluation, start Ollama and make Qwen2.5 3B available. Set the following in the isolated demo's `backend/.env` before starting its API:
 
 ```dotenv
-OPENAI_API_KEY=your_api_key
-OPENAI_BASE_URL=https://api.openai.com/v1
-OPENAI_MODEL=gpt-4o-mini
+OPENAI_BASE_URL=http://host.docker.internal:11434/v1
+OPENAI_MODEL=qwen2.5:3b
+OPENAI_API_KEY=local-ollama
 ```
 
-Keep the key in the backend environment only; never expose it to the frontend or commit it.
-A compatible provider can be selected by changing the base URL and model.
-
-Policy Q&A retrieves excerpts from uploaded HR policy records, asks the model to synthesize
-a concise answer using only those excerpts, and returns source metadata. If evidence does
-not support an answer, the assistant abstains and directs the employee to HR. SQL Q&A
-generates a schema-constrained SELECT query with the model and validates it against table,
-column, statement, and row-limit guardrails before execution. Existing authentication and
-role checks remain in place; manager queries touching employee data must include direct
-report/self scoping. Model-generated mutations are never executed.
+The host address shown is the Docker Desktop route used in the verified run. Use the address reachable from your API container. Ollama accepts the nonsecret client placeholder shown above. The [architecture document](docs/ai_architecture.md) lists endpoint contracts, environment variables, controls and limitations.

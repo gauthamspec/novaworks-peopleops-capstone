@@ -257,9 +257,9 @@ Full column-level definition (types + constraints): `db_tables_samples.md`
 
 ### Default Users
 
-- Admin: `admin@mock-hrms.dev` / `password123`
-- Manager: `manager@mock-hrms.dev` / `password123`
-- Employee: `employee@mock-hrms.dev` / `password123`
+- Admin: `admin@mock-hrms.dev` / the configured demo password
+- Manager: `manager@mock-hrms.dev` / the configured demo password
+- Employee: `employee@mock-hrms.dev` / the configured demo password
 
 Optional one-time utility:
 

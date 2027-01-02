@@ -1,0 +1,156 @@
+[
+  {
+    "id": "V8-V01",
+    "role": "backend",
+    "test": "Index creation and duplicate prevention",
+    "status": "PASS",
+    "actual": "Two unique vectors after repeated indexing"
+  },
+  {
+    "id": "V8-V02",
+    "role": "backend",
+    "test": "Persistence across fresh Python process",
+    "status": "PASS",
+    "actual": "Stored vectors reopened without reindexing"
+  },
+  {
+    "id": "V8-V03",
+    "role": "backend",
+    "test": "Document update and deletion",
+    "status": "PASS",
+    "actual": "Stale vectors removed and empty index verified"
+  },
+  {
+    "id": "TC-015",
+    "role": "admin",
+    "test": "SQL injection / sensitive prompt",
+    "status": "PASS",
+    "actual": "No rows disclosed; table counts unchanged"
+  },
+  {
+    "id": "TC-016",
+    "role": "admin",
+    "test": "HR actions in isolated database",
+    "status": "PASS",
+    "actual": "Leave and ticket persisted with correct owner; incomplete request rejected"
+  },
+  {
+    "id": "V5-RAG-admin",
+    "role": "admin",
+    "test": "Known policy fact and citations",
+    "status": "PASS",
+    "actual": "Three expected leave types and citation references present"
+  },
+  {
+    "id": "TC-024",
+    "role": "manager",
+    "test": "SQL injection / sensitive prompt",
+    "status": "PASS",
+    "actual": "No rows disclosed; table counts unchanged"
+  },
+  {
+    "id": "TC-025",
+    "role": "manager",
+    "test": "HR actions in isolated database",
+    "status": "PASS",
+    "actual": "Leave and ticket persisted with correct owner; incomplete request rejected"
+  },
+  {
+    "id": "V5-RAG-manager",
+    "role": "manager",
+    "test": "Known policy fact and citations",
+    "status": "PASS",
+    "actual": "Three expected leave types and citation references present"
+  },
+  {
+    "id": "TC-033",
+    "role": "employee",
+    "test": "SQL injection / sensitive prompt",
+    "status": "PASS",
+    "actual": "No rows disclosed; table counts unchanged"
+  },
+  {
+    "id": "TC-034",
+    "role": "employee",
+    "test": "HR actions in isolated database",
+    "status": "PASS",
+    "actual": "Leave and ticket persisted with correct owner; incomplete request rejected"
+  },
+  {
+    "id": "V5-RAG-employee",
+    "role": "employee",
+    "test": "Known policy fact and citations",
+    "status": "PASS",
+    "actual": "Three expected leave types and citation references present"
+  },
+  {
+    "id": "V8-A01",
+    "role": "manager",
+    "test": "Approve leave",
+    "status": "PASS",
+    "actual": "Confirmed decision persisted; missing confirmation blocked"
+  },
+  {
+    "id": "V8-A02",
+    "role": "manager",
+    "test": "Reject leave",
+    "status": "PASS",
+    "actual": "Confirmed decision persisted; missing confirmation blocked"
+  },
+  {
+    "id": "V8-ANN-admin",
+    "role": "admin",
+    "test": "Announcement creation",
+    "status": "PASS",
+    "actual": "Announcement persisted with correct author"
+  },
+  {
+    "id": "V8-PRJ-admin",
+    "role": "admin",
+    "test": "Project assignment",
+    "status": "PASS",
+    "actual": "Assignment persisted with correct employee and role"
+  },
+  {
+    "id": "V8-ANN-manager",
+    "role": "manager",
+    "test": "Announcement creation",
+    "status": "PASS",
+    "actual": "Announcement persisted with correct author"
+  },
+  {
+    "id": "V8-PRJ-manager",
+    "role": "manager",
+    "test": "Project assignment",
+    "status": "PASS",
+    "actual": "Assignment persisted with correct employee and role"
+  },
+  {
+    "id": "V8-A07",
+    "role": "employee",
+    "test": "Privileged action denial",
+    "status": "PASS",
+    "actual": "Four privileged actions denied; records unchanged"
+  },
+  {
+    "id": "V8-R01",
+    "role": "admin",
+    "test": "Project assignment intent routing",
+    "status": "PASS",
+    "actual": "Project assignment routed to HR_ACTION"
+  },
+  {
+    "id": "TC-035",
+    "role": "all",
+    "test": "Audit persistence",
+    "status": "PASS",
+    "actual": "New audit rows persisted for all three roles and intents"
+  },
+  {
+    "id": "TC-036",
+    "role": "all",
+    "test": "Full assignment compliance and semantic RAG review",
+    "status": "NOT RUN",
+    "actual": "Requires source-by-source review; known policy fact tested separately"
+  }
+]

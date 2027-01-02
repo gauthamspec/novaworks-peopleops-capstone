@@ -1521,7 +1521,7 @@ async def update_employee(
 
 
 @router.get("/{employee_id}")
-async def get_employee(employee_id: int, _: Employee = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+async def get_employee(employee_id: int, current_user: Employee = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(Employee).where(Employee.id == employee_id))
     employee = result.scalar_one_or_none()
     if employee is None:
@@ -1548,6 +1548,7 @@ async def get_employee(employee_id: int, _: Employee = Depends(get_current_user)
             .order_by(Project.name.asc())
         )
     ).all()
+    private_access = current_user.role == Role.ADMIN or current_user.id == employee.id
     latest_payroll = (
         await db.execute(
             select(PayrollRecord)
@@ -1555,35 +1556,35 @@ async def get_employee(employee_id: int, _: Employee = Depends(get_current_user)
             .order_by(desc(PayrollRecord.month), desc(PayrollRecord.id))
             .limit(1)
         )
-    ).scalar_one_or_none()
+    ).scalar_one_or_none() if private_access else None
 
     return success_response(
         {
             "id": employee.id,
             "name": employee.name,
             "email": employee.email,
-            "phone": employee.phone,
+            "phone": (employee.phone) if private_access else None,
             "role": employee.role.value,
             "status": employee.status.value,
             "department_id": employee.department_id,
             "department": department.name if department else None,
             "location": department.location if department else None,
             "job_title": job_history.designation if job_history else None,
-            "date_of_birth": employee.date_of_birth,
-            "blood_type": employee.blood_type,
-            "occupancy": employee.occupancy,
-            "address": employee.address,
+            "date_of_birth": (employee.date_of_birth) if private_access else None,
+            "blood_type": (employee.blood_type) if private_access else None,
+            "occupancy": (employee.occupancy) if private_access else None,
+            "address": (employee.address) if private_access else None,
             "joining_date": employee.joining_date,
             "has_profile_photo": bool(employee.profile_photo_path),
-            "current_salary_usd": float(employee.current_salary_usd) if employee.current_salary_usd is not None else None,
-            "bank_name": employee.bank_name,
-            "bank_account_number": employee.bank_account_number,
-            "bank_account_name": employee.bank_account_name,
-            "bank_branch": employee.bank_branch,
-            "bank_ifsc": employee.bank_ifsc,
-            "pan_number": employee.pan_number,
-            "pan_name": employee.pan_name,
-            "pan_dob": employee.pan_dob,
+            "current_salary_usd": (float(employee.current_salary_usd) if employee.current_salary_usd is not None else None) if private_access else None,
+            "bank_name": (employee.bank_name) if private_access else None,
+            "bank_account_number": (employee.bank_account_number) if private_access else None,
+            "bank_account_name": (employee.bank_account_name) if private_access else None,
+            "bank_branch": (employee.bank_branch) if private_access else None,
+            "bank_ifsc": (employee.bank_ifsc) if private_access else None,
+            "pan_number": (employee.pan_number) if private_access else None,
+            "pan_name": (employee.pan_name) if private_access else None,
+            "pan_dob": (employee.pan_dob) if private_access else None,
             "pf_uan": latest_payroll.pf_uan if latest_payroll else None,
             "esi_no": latest_payroll.esi_no if latest_payroll else None,
             "projects": [

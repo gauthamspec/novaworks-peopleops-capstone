@@ -5,6 +5,11 @@ from sqlglot import exp
 
 FORBIDDEN_COLUMNS = {
     "hashed_password",
+    "bank_name",
+    "phone",
+    "address",
+    "blood_type",
+    "occupancy",
     "bank_account_number",
     "bank_account_name",
     "bank_branch",
@@ -129,3 +134,16 @@ def validate_select(sql: str) -> str:
             )
 
     return query.sql(dialect="sqlite")
+
+
+def validate_generated_projection(sql: str) -> None:
+    """Reject wildcard projections and CTE shadowing in untrusted model SQL."""
+    try:
+        tree = sqlglot.parse_one(sql, read="sqlite")
+    except sqlglot.errors.ParseError as exc:
+        raise ValueError("Invalid SQL query.") from exc
+    if tree is None or tree.find(exp.CTE):
+        raise ValueError("Common table expressions are not supported for AI queries.")
+    for star in tree.find_all(exp.Star):
+        if not isinstance(star.parent, exp.Count):
+            raise ValueError("Explicit column names are required.")

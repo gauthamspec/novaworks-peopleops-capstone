@@ -1,5 +1,7 @@
 import asyncio
 import hashlib
+import os
+from secrets import token_urlsafe
 from datetime import date, time, timedelta
 from pathlib import Path
 
@@ -42,6 +44,11 @@ def month_start_n_months_ago(base_month_start: date, months_ago: int) -> date:
 
 
 async def seed():
+    password = os.environ.get("HRMS_DEMO_PASSWORD", "")
+    if not 12 <= len(password.encode("utf-8")) <= 72:
+        raise SystemExit("Set HRMS_DEMO_PASSWORD to a local demo password of 12 to 72 bytes.")
+    demo_hash = hash_password(password)
+    generated_employee_hash = hash_password(token_urlsafe(32))
     async with SessionLocal() as session:
         tables = [
             "poll_responses",
@@ -64,15 +71,8 @@ async def seed():
             "departments",
         ]
         for table in tables:
-            await session.execute(text(f"DELETE FROM {table}"))
-        if session.bind and session.bind.dialect.name == "sqlite":
-            seq_table_exists = (
-                await session.execute(
-                    text("SELECT name FROM sqlite_master WHERE type='table' AND name='sqlite_sequence'")
-                )
-            ).scalar_one_or_none()
-            if seq_table_exists:
-                await session.execute(text("DELETE FROM sqlite_sequence"))
+            if (await session.execute(text(f"SELECT 1 FROM {table} LIMIT 1"))).first():
+                raise SystemExit("Seed requires an empty, migrated demo database.")
 
         department_specs = [
             ("CEO", "New York"),
@@ -100,7 +100,7 @@ async def seed():
             employee = Employee(
                 name=name,
                 email=email,
-                hashed_password=hash_password("password123"),
+                hashed_password=demo_hash,
                 department_id=departments[dept_name].id,
                 role=role,
                 joining_date=date(2022, 1, 1),
@@ -124,8 +124,8 @@ async def seed():
             session.add(
                 Employee(
                     name=fake.name(),
-                    email=fake.unique.email(),
-                    hashed_password=hash_password("password123"),
+                    email=f"fixture-{index + 1}@example.invalid",
+                    hashed_password=generated_employee_hash,
                     department_id=departments[dept_name].id,
                     manager_id=manager_user_id,
                     role=Role.EMPLOYEE,

@@ -1,11 +1,9 @@
-# GitHub submission
+# CodeBasics Assignment 05 submission
 
-The source folder is initialized as a Git repository and contains the capstone implementation commit. To publish it to your GitHub account:
+[GitHub repository](https://github.com/gauthamspec/novaworks-peopleops-capstone)
 
-```bash
-git branch -M main
-git remote add origin https://github.com/<YOUR_USERNAME>/<YOUR_REPOSITORY>.git
-git push -u origin main
-```
+Submission branch: `feature/codebasics-fullstack-upgrade`
 
-Create an empty private/public repository on GitHub first. Do not commit `.env` files, access tokens, production data, or local database files. The `.gitignore` excludes local environment files and runtime data. After pushing, enable GitHub Actions/CI and add deployment secrets in repository settings rather than in source code.
+Use the [setup guide](../README.md) to start the synthetic demo. The [QA report](qa_report.md) contains tests and screenshots, and the [compliance matrix](assignment_compliance.md) maps the official requirements to evidence.
+
+The submission contains reviewed source, migrations, tests, documentation and synthetic evidence. Keep local environment files, credentials, runtime databases, uploads, vector caches and legacy regression archives outside Git. The tracked environment examples are configuration templates.

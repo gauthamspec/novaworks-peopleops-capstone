@@ -1,0 +1,19 @@
+........................................................................ [ 88%]
+.........                                                                [100%]
+=============================== warnings summary ===============================
+tests/test_phase3_vectors.py: 13 warnings
+  /usr/local/lib/python3.11/site-packages/chromadb/types.py:144: PydanticDeprecatedSince211: Accessing the 'model_fields' attribute on the instance is deprecated. Instead, you should access this attribute from the model class. Deprecated in Pydantic V2.11 to be removed in V3.0.
+    return self.model_fields  # pydantic 2.x
+
+tests/test_submission_regressions.py::test_confirmed_actions_use_authenticated_api[MANAGER-assign ticket 12 to employee 3-api_call0]
+tests/test_submission_regressions.py::test_confirmed_actions_use_authenticated_api[MANAGER-update ticket 12 status: resolved-api_call1]
+tests/test_submission_regressions.py::test_confirmed_actions_use_authenticated_api[ADMIN-create project name: Sample-api_call2]
+tests/test_submission_regressions.py::test_confirmed_actions_use_authenticated_api[ADMIN-deactivate employee 3-api_call3]
+tests/test_submission_regressions.py::test_confirmed_actions_use_authenticated_api[ADMIN-reactivate employee 3-api_call4]
+  /app/app/services/ai/action_agent.py:67: RuntimeWarning: coroutine 'AsyncMockMixin._execute_mock_call' was never awaited
+    return await _submit(method, path.format(*groups), token, payload, schema)
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+81 passed, 18 warnings in 15.32s

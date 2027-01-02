@@ -1,6 +1,10 @@
 ﻿from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
+from secrets import token_urlsafe
+from pydantic import Field
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=".env",
@@ -11,9 +15,10 @@ class Settings(BaseSettings):
     app_name: str = "Mock HRMS API"
     environment: str = "dev"
     app_timezone: str = "Asia/Kolkata"
+    frontend_origin: str = "http://localhost:3000"
     database_url: str = "sqlite+aiosqlite:///./storage/hrms.db"
 
-    jwt_secret_key: str = "change_me"
+    jwt_secret_key: str = Field(default_factory=lambda: token_urlsafe(48))
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 15
     refresh_token_expire_days: int = 7

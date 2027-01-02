@@ -1,60 +1,44 @@
-# CB Nest PeopleOps AI Copilot
+# AI implementation and API contracts
 
-## Architecture
+The Next.js Copilot sends an authenticated request to FastAPI. The selected chat mode identifies the intent. The backend rechecks the caller’s permissions, invokes the appropriate component and records the outcome in the AI audit table. The existing authenticated HRMS endpoints own validation and business writes.
 
-```text
-Next.js /ai-copilot
-   | JWT bearer token
-   v
-FastAPI /api/v1/chat/{policy,sql,actions,router}
-   | authenticated Employee context + role guardrails
-   +--> Policy RAG: HRPolicy rows/files -> chunk -> deterministic local embeddings -> ranked evidence -> extractive answer + sources
-   +--> SQL Agent: natural-language intent map -> approved SELECT plan -> SQL validator -> bounded read-only execution
-   +--> Action Agent: structured extraction -> existing /leaves and /tickets HTTP APIs with the caller's JWT
-   +--> Audit service: ai_audit_logs (redacted message, intent, tool, status)
+```mermaid
+flowchart LR
+    UI[Next.js Copilot] --> API[FastAPI chat endpoints and bearer auth]
+    API --> POLICY[Policy retrieval and cited answers]
+    API --> SQL[Validated and role-scoped SELECT]
+    API --> ACTION[Validated and confirmed HR tools]
+    POLICY --> INDEX[Chroma policy index]
+    POLICY --> MODEL[OpenAI-compatible provider]
+    SQL --> MODEL
+    SQL --> DB[(SQLite)]
+    ACTION --> HRMS[Authenticated HRMS APIs]
+    HRMS --> DB
+    API --> AUDIT[AI audit records]
+    AUDIT --> DB
 ```
 
-## Model/provider
+## Model and configuration
 
-The starter implementation is intentionally provider-independent and does not require an API key. Retrieval uses deterministic hashed bag-of-words vectors and answers are extractive from retrieved policy evidence. SQL routing uses a small set of explicit query plans rather than allowing an LLM to execute arbitrary generated SQL. This makes the local capstone reproducible and safe. A production deployment can replace the embedding and answer-generation adapters with an approved embedding/LLM provider while retaining the evidence-only prompt contract and validators.
+The official model-backed QA run uses Ollama serving Qwen2.5 3B locally through its OpenAI-compatible interface. The application also accepts compatible providers through `OPENAI_BASE_URL`, `OPENAI_MODEL` and `OPENAI_API_KEY`. The local service needs a nonempty client placeholder to enable the integration. Keep production credentials in a local environment file or a deployment secret store. Set `JWT_SECRET_KEY` privately for continuity across API restarts and workers. The local single-process demo otherwise uses an ephemeral key.
+
+`DATABASE_URL` configures SQLite. `POLICY_VECTOR_DIR` sets the Chroma location. The API uses `POLICY_UPLOAD_DIR` for stored policies and `INTERNAL_API_BASE_URL` for authenticated tools. `FRONTEND_ORIGIN` is the accepted browser origin. The Compose variables `HRMS_WEB_ORIGIN`, `HRMS_API_URL`, `HRMS_WEB_PORT` and `HRMS_API_PORT` allow a separate installation.
 
 ## Endpoints
 
-All endpoints require `Authorization: Bearer <access_token>` and accept `{ "role": "user", "content": "..." }`.
+Each endpoint requires an active user and a bearer token. Chat JSON accepts `{"message":"…"}` or `{"content":"…"}`. Responses use the existing HRMS success envelope.
 
-- `POST /api/v1/chat/policy`: grounded policy answer and source metadata.
-- `POST /api/v1/chat/sql`: supported HR query, optional SQL (manager/admin only), and rows.
-- `POST /api/v1/chat/actions`: leave submission or ticket creation via existing HRMS endpoints.
-- `POST /api/v1/chat/router`: lightweight intent classification.
+| Endpoint | Successful response | Authorization and errors |
+|---|---|---|
+| `POST /api/v1/chat/policy` | `answer`, `sources`, `grounded` | Unverified answers have empty sources. Admin-only summary by policy ID returns 403 for other roles. Unexpected provider failures return a generic 503. |
+| `POST /api/v1/chat/sql` | `answer`, `rows`, `sql` | SQL text is admin-only. Unsafe or failed queries return a safe 400 message. |
+| `POST /api/v1/chat/actions` | `status`, `message`, and the HRMS result on success | Unsupported, incomplete, denied and rejected commands return application statuses. |
+| `POST /api/v1/chat/actions/policy-upload` | `status`, `message` with the policy ID on success | Multipart fields `title`, `category`, `confirmed` and `file`. Admin-only with an explicit upload confirmation. |
+| `POST /api/v1/chat/router` | `intent`, `confidence` | Optional classifier. The frontend also supports selecting a task directly. |
 
-## Setup
+## Security decisions and limitations
 
-1. Copy `backend/.env.example` to `backend/.env` and set a unique `JWT_SECRET_KEY`.
-2. Install backend requirements and run `alembic upgrade head` from `backend/`.
-3. Start API with `uvicorn app.main:app --reload --port 8000` from `backend/`.
-4. Copy `frontend/.env.example` to `frontend/.env.local`, set `NEXT_PUBLIC_API_BASE_URL=http://localhost:8000`, install npm dependencies, and run `npm run dev`.
-5. Sign in to CB Nest and open `/ai-copilot`.
-
-## Environment variables
-
-- `DATABASE_URL`: SQLAlchemy async database URL.
-- `JWT_SECRET_KEY`: required unique secret for signed tokens.
-- `INTERNAL_API_BASE_URL`: optional base URL used by action tools (defaults to `http://127.0.0.1:8000`).
-- `POLICY_UPLOAD_DIR`: policy document storage directory.
-
-## Security decisions
-
-- All chat endpoints use the existing `get_current_user` JWT dependency.
-- SQL execution is limited to a single SELECT against an explicit allowlist; destructive keywords, comments, restricted columns, unknown tables, and multi-statements are rejected. Queries are capped at 100 rows.
-- Employees may query their own project assignments; broad employee skill/project searches are restricted to manager/admin.
-- Employee leave and ticket creation call existing authenticated APIs. AI agents never issue INSERT/UPDATE/DELETE statements against business tables.
-- Sensitive employee columns are blocked from SQL selection for every role.
-- Every interaction is audited; obvious account/PAN/password-like values are redacted from stored message text.
-
-## Known limitations
-
-- SQL agent supports a deliberately bounded set of query intents, not arbitrary NL-to-SQL.
-- Local embeddings are deterministic lexical vectors, not semantic transformer embeddings; the index is rebuilt per request.
-- Scanned PDFs without extractable text are skipped.
-- Action parsing currently supports explicit ISO dates for leave and simple ticket creation. Approval/announcement workflows request completion in the existing HRMS UI rather than bypassing service-layer rules.
-- Configure `INTERNAL_API_BASE_URL` to a reachable API origin in non-local deployments.
+- Policy ingestion extracts text and PDF pages and indexes overlapping chunks using Chroma and deterministic hash-based token embeddings. Exact demo policy statements preserve source wording. The model receives retrieved excerpts as untrusted data. Synthesis must return evidence quotes that match retrieved text. Citations are rendered from verified source IDs. Insufficient context produces a refusal with no sources. Matching a quote mechanically does not prove entailment for every model-generated claim.
+- Trusted plans handle common self-service prompts. Generated SQL must pass SELECT, projection, table, restricted-field and row-limit checks. Manager SQL scopes employee-related rows before execution. Employee SQL is limited to approved self-service and catalog plans. Provider quality can affect the success of unusual questions.
+- HR mutations reuse authenticated FastAPI endpoints and their Pydantic request schemas. Copilot validates the command, role and confirmation before forwarding the caller’s token. Manager action access follows the existing HRMS endpoints, including the shared pending approval queue.
+- Successful and unsuccessful authenticated interactions capture actor, role, redacted message, intent, attempted tool, outcome and available record IDs. The audit record is a separate transaction from a business mutation. Secrets and sensitive payroll references are redacted from audit messages.

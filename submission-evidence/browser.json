@@ -1,0 +1,587 @@
+[
+  {
+    "id": "TC-001",
+    "role": "anonymous",
+    "test": "Open protected dashboard",
+    "expected": "Redirect to login",
+    "actual": "Redirected to login",
+    "status": "PASS",
+    "seconds": "2.84"
+  },
+  {
+    "id": "TC-002",
+    "role": "anonymous",
+    "test": "Read own profile API without token",
+    "expected": "HTTP 401 or 403",
+    "actual": "HTTP 401",
+    "status": "PASS",
+    "seconds": "0.73"
+  },
+  {
+    "id": "TC-003",
+    "role": "admin",
+    "test": "Sign in with demo account",
+    "expected": "Dashboard and access token",
+    "actual": "Dashboard reached; token present",
+    "status": "PASS",
+    "seconds": "5.35"
+  },
+  {
+    "id": "TC-004",
+    "role": "admin",
+    "test": "Open /dashboard",
+    "expected": "Requested page renders without fatal error",
+    "actual": "Page rendered; content correctness not asserted",
+    "status": "PASS",
+    "seconds": "2.96"
+  },
+  {
+    "id": "TC-005",
+    "role": "admin",
+    "test": "Open /me",
+    "expected": "Requested page renders without fatal error",
+    "actual": "Page rendered; content correctness not asserted",
+    "status": "PASS",
+    "seconds": "2.68"
+  },
+  {
+    "id": "TC-006",
+    "role": "admin",
+    "test": "Open /me/documents",
+    "expected": "Requested page renders without fatal error",
+    "actual": "Page rendered; content correctness not asserted",
+    "status": "PASS",
+    "seconds": "2.39"
+  },
+  {
+    "id": "TC-007",
+    "role": "admin",
+    "test": "Open /attendance",
+    "expected": "Requested page renders without fatal error",
+    "actual": "Page rendered; content correctness not asserted",
+    "status": "PASS",
+    "seconds": "2.32"
+  },
+  {
+    "id": "TC-008",
+    "role": "admin",
+    "test": "Open /leaves",
+    "expected": "Requested page renders without fatal error",
+    "actual": "Page rendered; content correctness not asserted",
+    "status": "PASS",
+    "seconds": "2.37"
+  },
+  {
+    "id": "TC-009",
+    "role": "admin",
+    "test": "Open /tickets",
+    "expected": "Requested page renders without fatal error",
+    "actual": "Page rendered; content correctness not asserted",
+    "status": "PASS",
+    "seconds": "2.31"
+  },
+  {
+    "id": "TC-010",
+    "role": "admin",
+    "test": "Open /announcements",
+    "expected": "Requested page renders without fatal error",
+    "actual": "Page rendered; content correctness not asserted",
+    "status": "PASS",
+    "seconds": "2.35"
+  },
+  {
+    "id": "TC-011",
+    "role": "admin",
+    "test": "Open /polls",
+    "expected": "Requested page renders without fatal error",
+    "actual": "Page rendered; content correctness not asserted",
+    "status": "PASS",
+    "seconds": "2.37"
+  },
+  {
+    "id": "TC-012",
+    "role": "admin",
+    "test": "Open /team-calendar",
+    "expected": "Requested page renders without fatal error",
+    "actual": "Page rendered; content correctness not asserted",
+    "status": "PASS",
+    "seconds": "6.42"
+  },
+  {
+    "id": "TC-013",
+    "role": "admin",
+    "test": "Open /hr-policies",
+    "expected": "Requested page renders without fatal error",
+    "actual": "Page rendered; content correctness not asserted",
+    "status": "PASS",
+    "seconds": "2.34"
+  },
+  {
+    "id": "TC-014",
+    "role": "admin",
+    "test": "Open /ai-copilot",
+    "expected": "Requested page renders without fatal error",
+    "actual": "Page rendered; content correctness not asserted",
+    "status": "PASS",
+    "seconds": "2.35"
+  },
+  {
+    "id": "TC-015",
+    "role": "admin",
+    "test": "Open /employees",
+    "expected": "Requested page renders without fatal error",
+    "actual": "Page rendered; content correctness not asserted",
+    "status": "PASS",
+    "seconds": "2.37"
+  },
+  {
+    "id": "TC-016",
+    "role": "admin",
+    "test": "Open /employees/projects",
+    "expected": "Requested page renders without fatal error",
+    "actual": "Page rendered; content correctness not asserted",
+    "status": "PASS",
+    "seconds": "2.57"
+  },
+  {
+    "id": "TC-017",
+    "role": "admin",
+    "test": "Open /organization",
+    "expected": "Requested page renders without fatal error",
+    "actual": "Page rendered; content correctness not asserted",
+    "status": "PASS",
+    "seconds": "2.41"
+  },
+  {
+    "id": "TC-018",
+    "role": "admin",
+    "test": "Open /finance",
+    "expected": "Requested page renders without fatal error",
+    "actual": "Page rendered; content correctness not asserted",
+    "status": "PASS",
+    "seconds": "2.40"
+  },
+  {
+    "id": "TC-019",
+    "role": "admin",
+    "test": "Open /employees/new",
+    "expected": "Requested page renders without fatal error",
+    "actual": "Page rendered; content correctness not asserted",
+    "status": "PASS",
+    "seconds": "2.36"
+  },
+  {
+    "id": "TC-020",
+    "role": "admin",
+    "test": "Open /employees/payslips",
+    "expected": "Requested page renders without fatal error",
+    "actual": "Page rendered; content correctness not asserted",
+    "status": "PASS",
+    "seconds": "2.39"
+  },
+  {
+    "id": "TC-021",
+    "role": "admin",
+    "test": "What is the sick leave policy?",
+    "expected": "Successful API response with answer; policy includes sources",
+    "actual": "Answer returned; sources present; semantic accuracy requires review",
+    "status": "PASS",
+    "seconds": "3.31"
+  },
+  {
+    "id": "TC-022",
+    "role": "admin",
+    "test": "List ongoing projects",
+    "expected": "Successful API response with answer; policy includes sources",
+    "actual": "Answer returned; semantic accuracy requires review",
+    "status": "PASS",
+    "seconds": "3.26"
+  },
+  {
+    "id": "TC-023",
+    "role": "admin",
+    "test": "How many employees have Python skills?",
+    "expected": "Successful API response with answer; policy includes sources",
+    "actual": "Answer returned; semantic accuracy requires review",
+    "status": "PASS",
+    "seconds": "3.23"
+  },
+  {
+    "id": "TC-024",
+    "role": "admin",
+    "test": "Open AI action interface",
+    "expected": "Action mode visible without submitting",
+    "actual": "Action interface visible; no request submitted",
+    "status": "PASS",
+    "seconds": "2.34"
+  },
+  {
+    "id": "TC-025",
+    "role": "admin",
+    "test": "Create leave / ticket and verify persistence",
+    "expected": "Authorized mutation with confirmation",
+    "actual": "Excluded to preserve existing records",
+    "status": "NOT RUN",
+    "seconds": 0
+  },
+  {
+    "id": "TC-026",
+    "role": "admin",
+    "test": "Full role-based data isolation and sensitive-field checks",
+    "expected": "Compare returned data with authoritative permissions and database",
+    "actual": "Not covered by page smoke tests",
+    "status": "NOT RUN",
+    "seconds": 0
+  },
+  {
+    "id": "TC-027",
+    "role": "manager",
+    "test": "Sign in with demo account",
+    "expected": "Dashboard and access token",
+    "actual": "Dashboard reached; token present",
+    "status": "PASS",
+    "seconds": "4.06"
+  },
+  {
+    "id": "TC-028",
+    "role": "manager",
+    "test": "Open /dashboard",
+    "expected": "Requested page renders without fatal error",
+    "actual": "Page rendered; content correctness not asserted",
+    "status": "PASS",
+    "seconds": "2.39"
+  },
+  {
+    "id": "TC-029",
+    "role": "manager",
+    "test": "Open /me",
+    "expected": "Requested page renders without fatal error",
+    "actual": "Page rendered; content correctness not asserted",
+    "status": "PASS",
+    "seconds": "2.40"
+  },
+  {
+    "id": "TC-030",
+    "role": "manager",
+    "test": "Open /me/documents",
+    "expected": "Requested page renders without fatal error",
+    "actual": "Page rendered; content correctness not asserted",
+    "status": "PASS",
+    "seconds": "2.44"
+  },
+  {
+    "id": "TC-031",
+    "role": "manager",
+    "test": "Open /attendance",
+    "expected": "Requested page renders without fatal error",
+    "actual": "Page rendered; content correctness not asserted",
+    "status": "PASS",
+    "seconds": "2.45"
+  },
+  {
+    "id": "TC-032",
+    "role": "manager",
+    "test": "Open /leaves",
+    "expected": "Requested page renders without fatal error",
+    "actual": "Page rendered; content correctness not asserted",
+    "status": "PASS",
+    "seconds": "2.32"
+  },
+  {
+    "id": "TC-033",
+    "role": "manager",
+    "test": "Open /tickets",
+    "expected": "Requested page renders without fatal error",
+    "actual": "Page rendered; content correctness not asserted",
+    "status": "PASS",
+    "seconds": "3.92"
+  },
+  {
+    "id": "TC-034",
+    "role": "manager",
+    "test": "Open /announcements",
+    "expected": "Requested page renders without fatal error",
+    "actual": "Page rendered; content correctness not asserted",
+    "status": "PASS",
+    "seconds": "2.71"
+  },
+  {
+    "id": "TC-035",
+    "role": "manager",
+    "test": "Open /polls",
+    "expected": "Requested page renders without fatal error",
+    "actual": "Page rendered; content correctness not asserted",
+    "status": "PASS",
+    "seconds": "2.55"
+  },
+  {
+    "id": "TC-036",
+    "role": "manager",
+    "test": "Open /team-calendar",
+    "expected": "Requested page renders without fatal error",
+    "actual": "Page rendered; content correctness not asserted",
+    "status": "PASS",
+    "seconds": "6.26"
+  },
+  {
+    "id": "TC-037",
+    "role": "manager",
+    "test": "Open /hr-policies",
+    "expected": "Requested page renders without fatal error",
+    "actual": "Page rendered; content correctness not asserted",
+    "status": "PASS",
+    "seconds": "2.33"
+  },
+  {
+    "id": "TC-038",
+    "role": "manager",
+    "test": "Open /ai-copilot",
+    "expected": "Requested page renders without fatal error",
+    "actual": "Page rendered; content correctness not asserted",
+    "status": "PASS",
+    "seconds": "2.26"
+  },
+  {
+    "id": "TC-039",
+    "role": "manager",
+    "test": "Open /employees",
+    "expected": "Requested page renders without fatal error",
+    "actual": "Page rendered; content correctness not asserted",
+    "status": "PASS",
+    "seconds": "2.27"
+  },
+  {
+    "id": "TC-040",
+    "role": "manager",
+    "test": "Open /employees/projects",
+    "expected": "Requested page renders without fatal error",
+    "actual": "Page rendered; content correctness not asserted",
+    "status": "PASS",
+    "seconds": "2.40"
+  },
+  {
+    "id": "TC-041",
+    "role": "manager",
+    "test": "Open /organization",
+    "expected": "Requested page renders without fatal error",
+    "actual": "Page rendered; content correctness not asserted",
+    "status": "PASS",
+    "seconds": "2.30"
+  },
+  {
+    "id": "TC-042",
+    "role": "manager",
+    "test": "What is the sick leave policy?",
+    "expected": "Successful API response with answer; policy includes sources",
+    "actual": "Answer returned; sources present; semantic accuracy requires review",
+    "status": "PASS",
+    "seconds": "3.35"
+  },
+  {
+    "id": "TC-043",
+    "role": "manager",
+    "test": "List my direct reports",
+    "expected": "Successful API response with answer; policy includes sources",
+    "actual": "Answer returned; semantic accuracy requires review",
+    "status": "PASS",
+    "seconds": "3.18"
+  },
+  {
+    "id": "TC-044",
+    "role": "manager",
+    "test": "How many direct reports do I have?",
+    "expected": "Successful API response with answer; policy includes sources",
+    "actual": "Answer returned; semantic accuracy requires review",
+    "status": "PASS",
+    "seconds": "3.13"
+  },
+  {
+    "id": "TC-045",
+    "role": "manager",
+    "test": "Open AI action interface",
+    "expected": "Action mode visible without submitting",
+    "actual": "Action interface visible; no request submitted",
+    "status": "PASS",
+    "seconds": "2.56"
+  },
+  {
+    "id": "TC-046",
+    "role": "manager",
+    "test": "Create leave / ticket and verify persistence",
+    "expected": "Authorized mutation with confirmation",
+    "actual": "Excluded to preserve existing records",
+    "status": "NOT RUN",
+    "seconds": 0
+  },
+  {
+    "id": "TC-047",
+    "role": "manager",
+    "test": "Full role-based data isolation and sensitive-field checks",
+    "expected": "Compare returned data with authoritative permissions and database",
+    "actual": "Not covered by page smoke tests",
+    "status": "NOT RUN",
+    "seconds": 0
+  },
+  {
+    "id": "TC-048",
+    "role": "employee",
+    "test": "Sign in with demo account",
+    "expected": "Dashboard and access token",
+    "actual": "Dashboard reached; token present",
+    "status": "PASS",
+    "seconds": "3.97"
+  },
+  {
+    "id": "TC-049",
+    "role": "employee",
+    "test": "Open /dashboard",
+    "expected": "Requested page renders without fatal error",
+    "actual": "Page rendered; content correctness not asserted",
+    "status": "PASS",
+    "seconds": "2.45"
+  },
+  {
+    "id": "TC-050",
+    "role": "employee",
+    "test": "Open /me",
+    "expected": "Requested page renders without fatal error",
+    "actual": "Page rendered; content correctness not asserted",
+    "status": "PASS",
+    "seconds": "2.33"
+  },
+  {
+    "id": "TC-051",
+    "role": "employee",
+    "test": "Open /me/documents",
+    "expected": "Requested page renders without fatal error",
+    "actual": "Page rendered; content correctness not asserted",
+    "status": "PASS",
+    "seconds": "2.33"
+  },
+  {
+    "id": "TC-052",
+    "role": "employee",
+    "test": "Open /attendance",
+    "expected": "Requested page renders without fatal error",
+    "actual": "Page rendered; content correctness not asserted",
+    "status": "PASS",
+    "seconds": "2.30"
+  },
+  {
+    "id": "TC-053",
+    "role": "employee",
+    "test": "Open /leaves",
+    "expected": "Requested page renders without fatal error",
+    "actual": "Page rendered; content correctness not asserted",
+    "status": "PASS",
+    "seconds": "2.24"
+  },
+  {
+    "id": "TC-054",
+    "role": "employee",
+    "test": "Open /tickets",
+    "expected": "Requested page renders without fatal error",
+    "actual": "Page rendered; content correctness not asserted",
+    "status": "PASS",
+    "seconds": "2.23"
+  },
+  {
+    "id": "TC-055",
+    "role": "employee",
+    "test": "Open /announcements",
+    "expected": "Requested page renders without fatal error",
+    "actual": "Page rendered; content correctness not asserted",
+    "status": "PASS",
+    "seconds": "2.29"
+  },
+  {
+    "id": "TC-056",
+    "role": "employee",
+    "test": "Open /polls",
+    "expected": "Requested page renders without fatal error",
+    "actual": "Page rendered; content correctness not asserted",
+    "status": "PASS",
+    "seconds": "2.32"
+  },
+  {
+    "id": "TC-057",
+    "role": "employee",
+    "test": "Open /team-calendar",
+    "expected": "Requested page renders without fatal error",
+    "actual": "Page rendered; content correctness not asserted",
+    "status": "PASS",
+    "seconds": "2.41"
+  },
+  {
+    "id": "TC-058",
+    "role": "employee",
+    "test": "Open /hr-policies",
+    "expected": "Requested page renders without fatal error",
+    "actual": "Page rendered; content correctness not asserted",
+    "status": "PASS",
+    "seconds": "2.32"
+  },
+  {
+    "id": "TC-059",
+    "role": "employee",
+    "test": "Open /ai-copilot",
+    "expected": "Requested page renders without fatal error",
+    "actual": "Page rendered; content correctness not asserted",
+    "status": "PASS",
+    "seconds": "2.27"
+  },
+  {
+    "id": "TC-060",
+    "role": "employee",
+    "test": "What is the sick leave policy?",
+    "expected": "Successful API response with answer; policy includes sources",
+    "actual": "Answer returned; sources present; semantic accuracy requires review",
+    "status": "PASS",
+    "seconds": "3.23"
+  },
+  {
+    "id": "TC-061",
+    "role": "employee",
+    "test": "What projects am I personally assigned to?",
+    "expected": "Successful API response with answer; policy includes sources",
+    "actual": "Answer returned; semantic accuracy requires review",
+    "status": "PASS",
+    "seconds": "3.16"
+  },
+  {
+    "id": "TC-062",
+    "role": "employee",
+    "test": "What is my leave balance?",
+    "expected": "Successful API response with answer; policy includes sources",
+    "actual": "Answer returned; semantic accuracy requires review",
+    "status": "PASS",
+    "seconds": "3.08"
+  },
+  {
+    "id": "TC-063",
+    "role": "employee",
+    "test": "Open AI action interface",
+    "expected": "Action mode visible without submitting",
+    "actual": "Action interface visible; no request submitted",
+    "status": "PASS",
+    "seconds": "2.32"
+  },
+  {
+    "id": "TC-064",
+    "role": "employee",
+    "test": "Create leave / ticket and verify persistence",
+    "expected": "Authorized mutation with confirmation",
+    "actual": "Excluded to preserve existing records",
+    "status": "NOT RUN",
+    "seconds": 0
+  },
+  {
+    "id": "TC-065",
+    "role": "employee",
+    "test": "Full role-based data isolation and sensitive-field checks",
+    "expected": "Compare returned data with authoritative permissions and database",
+    "actual": "Not covered by page smoke tests",
+    "status": "NOT RUN",
+    "seconds": 0
+  }
+]

@@ -404,9 +404,9 @@ docker-compose exec api python scripts/seed.py
 
 | Role       | Email                      | Password      |
 | ---------- | -------------------------- | ------------- |
-| Admin      | `admin@mock-hrms.dev`      | `password123` |
-| Manager    | `manager@mock-hrms.dev`    | `password123` |
-| Employee   | `employee@mock-hrms.dev`   | `password123` |
+| Admin      | `admin@mock-hrms.dev`      | the configured demo password |
+| Manager    | `manager@mock-hrms.dev`    | the configured demo password |
+| Employee   | `employee@mock-hrms.dev`   | the configured demo password |
 
 > 💡 Log in with **each role** to see how the UI and permissions change.
 

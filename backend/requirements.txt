@@ -18,3 +18,5 @@ reportlab==4.2.5
 httpx==0.28.1
 
 sqlglot==26.16.4
+chromadb==0.6.3
+numpy<2

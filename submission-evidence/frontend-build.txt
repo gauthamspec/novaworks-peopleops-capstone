@@ -1,0 +1,54 @@
+
+> mock-hrms-frontend@0.1.0 build
+> next build
+
+   ▲ Next.js 15.5.2
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 62s
+   Linting and checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/22) ...
+   Generating static pages (5/22)
+   Generating static pages (10/22)
+   Generating static pages (16/22)
+ ✓ Generating static pages (22/22)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                 Size  First Load JS
+┌ ○ /                                      123 B         102 kB
+├ ○ /_not-found                            991 B         103 kB
+├ ○ /ai-copilot                          6.26 kB         108 kB
+├ ○ /announcements                       1.98 kB         131 kB
+├ ○ /attendance                          2.15 kB         131 kB
+├ ○ /dashboard                           2.49 kB         131 kB
+├ ○ /employees                           3.98 kB         133 kB
+├ ○ /employees/new                        5.4 kB         134 kB
+├ ○ /employees/payslips                  2.53 kB         131 kB
+├ ○ /employees/projects                  2.96 kB         132 kB
+├ ○ /finance                             2.84 kB         132 kB
+├ ○ /hr-policies                         2.81 kB         132 kB
+├ ○ /leaves                              3.94 kB         133 kB
+├ ○ /login                               1.64 kB         121 kB
+├ ○ /me                                  4.09 kB         133 kB
+├ ○ /me/documents                        2.81 kB         132 kB
+├ ○ /organization                        1.05 kB         130 kB
+├ ○ /polls                               1.87 kB         131 kB
+├ ○ /team-calendar                       2.21 kB         131 kB
+└ ○ /tickets                             2.41 kB         131 kB
++ First Load JS shared by all             102 kB
+  ├ chunks/255-e3bf15caf1f1e0f9.js       45.7 kB
+  ├ chunks/4bd1b696-c023c6e3521b1417.js  54.2 kB
+  └ other shared chunks (total)          1.92 kB
+
+
+ƒ Middleware                             34.1 kB
+
+○  (Static)  prerendered as static content
+
+npm notice
+npm notice New major version of npm available! 10.8.2 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Bot,
   Send,
@@ -19,6 +19,9 @@ type ChatResult = {
     title: string;
     category: string;
     filename?: string | null;
+    page?: number | null;
+    excerpt?: string;
+    source_id?: string;
   }>;
   sql?: string | null;
   rows?: Array<Record<string, unknown>>;
@@ -328,20 +331,20 @@ function AssistantResult({ message }: { message: Message }) {
   return (
     <div className="mt-3">
       {data.sources?.length ? (
-        <div className="mt-3 border-t border-slate-300 pt-3">
-          <p className="mb-2 text-xs font-semibold text-slate-600">
-            Sources
-          </p>
+        <details className="mt-3 border-t border-slate-300 pt-3">
+          <summary className="mb-2 cursor-pointer text-xs font-semibold text-slate-600">
+            View policy sources ({data.sources.length})
+          </summary>
 
           {data.sources.map((source, index) => (
             <p key={index} className="text-xs text-slate-600">
-              {source.title} · {source.category}
-              {source.filename
-                ? ` · ${source.filename}`
-                : ""}
+              {source.source_id ? `[${source.source_id}] ` : ""}{source.title} · {source.category}
+              {source.filename && <span> · {source.filename}</span>}
+              {source.page && <span> · page {source.page}</span>}
+              {source.excerpt && <span className="block mb-2">{source.excerpt}</span>}
             </p>
           ))}
-        </div>
+        </details>
       ) : null}
 
       {isDepartmentCount && (
@@ -501,6 +504,14 @@ export default function AICopilotPage() {
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [uploadStatus, setUploadStatus] = useState("");
+  const [role, setRole] = useState("");
+  useEffect(() => {
+    const cookie = document.cookie.split("; ").find((entry) => entry.startsWith("hrms_role="));
+    setRole(cookie?.slice("hrms_role=".length) ?? "");
+  }, []);
+  const isAdmin = role === "ADMIN";
+  const canManage = isAdmin || role === "MANAGER";
 
   const [messages, setMessages] = useState<Message[]>([
     {
@@ -576,6 +587,27 @@ export default function AICopilotPage() {
           ? error.message
           : "Unable to reach the AI service."
       );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function uploadPolicy(form: HTMLFormElement) {
+    const token = localStorage.getItem("hrms_access_token");
+    if (!token || busy) return;
+    setBusy(true);
+    setUploadStatus("");
+    try {
+      const response = await fetch(`${API}/api/v1/chat/actions/policy-upload`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body: new FormData(form),
+      });
+      const payload = await response.json();
+      setUploadStatus(payload.data?.message || "The policy could not be uploaded.");
+      if (payload.data?.status === "SUCCESS") form.reset();
+    } catch {
+      setUploadStatus("Unable to reach the policy upload service.");
     } finally {
       setBusy(false);
     }
@@ -675,7 +707,17 @@ export default function AICopilotPage() {
             void send();
           }}
         >
-          <input
+          {mode === "actions" ? (
+            <textarea
+              aria-label="HR action command"
+              value={input}
+              onChange={(event) => setInput(event.target.value)}
+              placeholder="e.g. Apply SICK leave from 2027-01-04 to 2027-01-04 because unwell confirm"
+              rows={2}
+              className="min-w-0 flex-1 rounded-xl border px-4 py-3 text-sm outline-none focus:border-indigo-500"
+            />
+          ) : <input
+            aria-label="Copilot question"
             value={input}
             onChange={(event) => setInput(event.target.value)}
             placeholder={
@@ -686,7 +728,7 @@ export default function AICopilotPage() {
                   : "e.g. Apply SICK leave from 2026-12-20 to 2026-12-21"
             }
             className="min-w-0 flex-1 rounded-xl border px-4 py-3 text-sm outline-none focus:border-indigo-500"
-          />
+          />}
 
           <button
             disabled={busy || !input.trim()}
@@ -696,6 +738,43 @@ export default function AICopilotPage() {
           </button>
         </form>
       </section>
+
+      {mode === "actions" && (
+        <details className="rounded-xl border bg-white p-4 text-sm text-slate-700">
+          <summary className="cursor-pointer font-medium">HR action commands</summary>
+          <p className="mt-2">Review your command before adding <code>confirm</code> and sending it.</p>
+          <ul className="mt-2 space-y-2">
+            <li><code>create ticket: VPN unavailable confirm</code></li>
+            {canManage && <>
+              <li><code>approve leave request 12 confirm</code></li>
+              <li><code>assign ticket 12 to employee 3 confirm</code></li>
+              <li><code>update ticket 12 status: RESOLVED confirm</code></li>
+              <li><code>assign employee 3 to project 4 role: Engineer confirm</code></li>
+              <li><code className="whitespace-pre-line">{"create announcement title: Example\nbody: Announcement details\nconfirm"}</code></li>
+            </>}
+            {isAdmin && <>
+              <li><code className="whitespace-pre-line">{"create project name: Example\ndescription: Project details\nconfirm"}</code></li>
+              <li><code>deactivate employee 3 confirm</code> or <code>reactivate employee 3 confirm</code></li>
+            </>}
+          </ul>
+        </details>
+      )}
+      {mode === "actions" && isAdmin && (
+        <details className="rounded-xl border bg-white p-4 text-sm text-slate-700">
+          <summary className="cursor-pointer font-medium">Upload a policy (administrators)</summary>
+          <form className="mt-3 grid gap-3" onSubmit={(event) => {
+            event.preventDefault();
+            void uploadPolicy(event.currentTarget);
+          }}>
+            <label>Title <input name="title" required minLength={3} maxLength={220} className="rounded border p-1" /></label>
+            <label>Category <input name="category" required minLength={2} maxLength={60} className="rounded border p-1" /></label>
+            <label>Policy file <input name="file" type="file" required accept=".pdf,.md,.txt" /></label>
+            <label className="flex gap-2"><input name="confirmed" type="checkbox" value="true" required /> I confirm this policy should be uploaded.</label>
+            <button disabled={busy} className="w-fit rounded bg-indigo-600 px-3 py-2 text-white disabled:opacity-50">Upload policy</button>
+          </form>
+          <p className="mt-2" role="status">{uploadStatus}</p>
+        </details>
+      )}
 
       <p className="text-xs text-slate-500">
         AI actions are submitted through existing HRMS APIs.

@@ -8,7 +8,7 @@ class LLMConfigurationError(RuntimeError):
 
 
 async def chat_completion(messages: list[dict], *, temperature: float = 0.0,
-                          max_tokens: int = 900) -> str:
+                          max_tokens: int = 900, json_object: bool = False) -> str:
     if not settings.openai_api_key:
         raise LLMConfigurationError(
             "AI model is not configured. Set OPENAI_API_KEY in backend/.env."
@@ -21,6 +21,8 @@ async def chat_completion(messages: list[dict], *, temperature: float = 0.0,
         "temperature": temperature,
         "max_tokens": max_tokens,
     }
+    if json_object:
+        payload["response_format"] = {"type": "json_object"}
     async with httpx.AsyncClient(timeout=httpx.Timeout(45.0)) as client:
         response = await client.post(url, headers=headers, json=payload)
         response.raise_for_status()

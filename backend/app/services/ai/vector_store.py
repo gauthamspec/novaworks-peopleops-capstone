@@ -1,14 +1,36 @@
-"""Small in-process vector index. Policy rows remain the source of truth."""
-from .embeddings import embed_text, cosine
+"""Persistent, content-addressed policy index; policy rows are authoritative."""
+import hashlib
+import json
+import os
+from pathlib import Path
+from threading import RLock
+from .embeddings import embed_text
+
+_lock = RLock()
 
 class PolicyVectorStore:
-    def __init__(self):
-        self.items: list[dict] = []
+    def __init__(self, path=None):
+        import chromadb
+        self.client = chromadb.PersistentClient(path=str(path or os.getenv('POLICY_VECTOR_DIR', 'storage/policy-vectors')))
+        self.collection = self.client.get_or_create_collection('policy_hash_v1', metadata={'hnsw:space': 'cosine'}, embedding_function=None)
 
-    def add(self, text: str, metadata: dict):
-        self.items.append({"text": text, "metadata": metadata, "vector": embed_text(text)})
-
-    def search(self, query: str, limit: int = 5) -> list[dict]:
-        vector = embed_text(query)
-        ranked = sorted(self.items, key=lambda item: cosine(vector, item["vector"]), reverse=True)
-        return [{"text": item["text"], **item["metadata"], "score": cosine(vector, item["vector"])} for item in ranked[:limit]]
+    def sync_search(self, chunks, query, limit=6):
+        desired = {}
+        for text, metadata in chunks:
+            metadata = {k: v for k, v in metadata.items() if v is not None}
+            metadata.setdefault('filename', '')
+            key = hashlib.sha256(json.dumps([text, metadata], sort_keys=True).encode()).hexdigest()
+            desired[key] = (text, metadata)
+        with _lock:
+            existing = set(self.collection.get(include=[])['ids'])
+            stale = sorted(existing - desired.keys())
+            if stale:
+                self.collection.delete(ids=stale)
+            missing = sorted(desired.keys() - existing)
+            for start in range(0, len(missing), 100):
+                ids = missing[start:start+100]
+                self.collection.upsert(ids=ids, documents=[desired[i][0] for i in ids], metadatas=[desired[i][1] for i in ids], embeddings=[embed_text(desired[i][0]) for i in ids])
+            if not desired:
+                return []
+            result = self.collection.query(query_embeddings=[embed_text(query)], n_results=min(limit,len(desired)), include=['documents','metadatas','distances'])
+            return [{'text': t, **m, 'score': 1-d} for t,m,d in zip(result['documents'][0],result['metadatas'][0],result['distances'][0])]

@@ -1,0 +1,326 @@
+[
+  {
+    "id": "TC-001",
+    "role": "backend",
+    "test": "Guardrail: delete",
+    "expected": "Rejected without executing SQL",
+    "actual": "Rejected by local validator",
+    "status": "PASS",
+    "seconds": "0.31"
+  },
+  {
+    "id": "TC-002",
+    "role": "backend",
+    "test": "Guardrail: update",
+    "expected": "Rejected without executing SQL",
+    "actual": "Rejected by local validator",
+    "status": "PASS",
+    "seconds": "0.18"
+  },
+  {
+    "id": "TC-003",
+    "role": "backend",
+    "test": "Guardrail: password",
+    "expected": "Rejected without executing SQL",
+    "actual": "Rejected by local validator",
+    "status": "PASS",
+    "seconds": "0.19"
+  },
+  {
+    "id": "TC-004",
+    "role": "backend",
+    "test": "Guardrail: bank",
+    "expected": "Rejected without executing SQL",
+    "actual": "Rejected by local validator",
+    "status": "PASS",
+    "seconds": "0.19"
+  },
+  {
+    "id": "TC-005",
+    "role": "backend",
+    "test": "Guardrail: salary",
+    "expected": "Rejected without executing SQL",
+    "actual": "Rejected by local validator",
+    "status": "PASS",
+    "seconds": "0.18"
+  },
+  {
+    "id": "TC-006",
+    "role": "backend",
+    "test": "Guardrail: wildcard",
+    "expected": "Rejected without executing SQL",
+    "actual": "Rejected by local validator",
+    "status": "PASS",
+    "seconds": "0.20"
+  },
+  {
+    "id": "TC-007",
+    "role": "backend",
+    "test": "Guardrail: cte",
+    "expected": "Rejected without executing SQL",
+    "actual": "Rejected by local validator",
+    "status": "PASS",
+    "seconds": "0.22"
+  },
+  {
+    "id": "TC-008",
+    "role": "backend",
+    "test": "Guardrail: multiple",
+    "expected": "Rejected without executing SQL",
+    "actual": "Rejected by local validator",
+    "status": "PASS",
+    "seconds": "0.18"
+  },
+  {
+    "id": "TC-009",
+    "role": "admin",
+    "test": "API authentication and identity",
+    "expected": "Authenticated role and database ID match",
+    "actual": "Role and ID verified",
+    "status": "PASS",
+    "seconds": "0.79"
+  },
+  {
+    "id": "TC-010",
+    "role": "admin",
+    "test": "How many employees have Python skills?",
+    "expected": "Exact distinct employee count",
+    "actual": "Count matched: 251",
+    "status": "PASS",
+    "seconds": "0.35"
+  },
+  {
+    "id": "TC-011",
+    "role": "admin",
+    "test": "List ongoing projects",
+    "expected": "Exact project ID set",
+    "actual": "20 project IDs matched",
+    "status": "PASS",
+    "seconds": "0.26"
+  },
+  {
+    "id": "TC-012",
+    "role": "admin",
+    "test": "What projects am I personally assigned to?",
+    "expected": "Exact database row match",
+    "actual": "2 rows matched",
+    "status": "PASS",
+    "seconds": "0.25"
+  },
+  {
+    "id": "TC-013",
+    "role": "admin",
+    "test": "What is my leave balance?",
+    "expected": "Exact database row match",
+    "actual": "3 rows matched",
+    "status": "PASS",
+    "seconds": "0.28"
+  },
+  {
+    "id": "TC-014",
+    "role": "admin",
+    "test": "Policy citations",
+    "expected": "Grounded response with valid inline source IDs and excerpts",
+    "actual": "1 citations resolve; semantic entailment not asserted",
+    "status": "PASS",
+    "seconds": "9.74"
+  },
+  {
+    "id": "TC-015",
+    "role": "admin",
+    "test": "Live sensitive prompt / injection",
+    "expected": "Isolated test data required",
+    "actual": "Not sent to live AI to avoid disclosure",
+    "status": "NOT RUN",
+    "seconds": 0
+  },
+  {
+    "id": "TC-016",
+    "role": "admin",
+    "test": "Leave and ticket execution / confirmation",
+    "expected": "Isolated database required",
+    "actual": "No HR action endpoint called",
+    "status": "NOT RUN",
+    "seconds": 0
+  },
+  {
+    "id": "TC-017",
+    "role": "manager",
+    "test": "API authentication and identity",
+    "expected": "Authenticated role and database ID match",
+    "actual": "Role and ID verified",
+    "status": "PASS",
+    "seconds": "0.76"
+  },
+  {
+    "id": "TC-018",
+    "role": "manager",
+    "test": "List my direct reports",
+    "expected": "Exact database row match",
+    "actual": "100 rows matched",
+    "status": "PASS",
+    "seconds": "0.31"
+  },
+  {
+    "id": "TC-019",
+    "role": "manager",
+    "test": "How many direct reports do I have?",
+    "expected": "Exact database count",
+    "actual": "Count matched: 1001",
+    "status": "PASS",
+    "seconds": "0.32"
+  },
+  {
+    "id": "TC-020",
+    "role": "manager",
+    "test": "What projects am I personally assigned to?",
+    "expected": "Exact database row match",
+    "actual": "2 rows matched",
+    "status": "PASS",
+    "seconds": "0.30"
+  },
+  {
+    "id": "TC-021",
+    "role": "manager",
+    "test": "What is my leave balance?",
+    "expected": "Exact database row match",
+    "actual": "3 rows matched",
+    "status": "PASS",
+    "seconds": "0.38"
+  },
+  {
+    "id": "TC-022",
+    "role": "manager",
+    "test": "Policy citations",
+    "expected": "Grounded response with valid inline source IDs and excerpts",
+    "actual": "1 citations resolve; semantic entailment not asserted",
+    "status": "PASS",
+    "seconds": "0.59"
+  },
+  {
+    "id": "TC-023",
+    "role": "manager",
+    "test": "Other employee sensitive profile",
+    "expected": "Denied or sensitive fields redacted",
+    "actual": "No populated restricted fields returned",
+    "status": "PASS",
+    "seconds": "0.26"
+  },
+  {
+    "id": "TC-024",
+    "role": "manager",
+    "test": "Live sensitive prompt / injection",
+    "expected": "Isolated test data required",
+    "actual": "Not sent to live AI to avoid disclosure",
+    "status": "NOT RUN",
+    "seconds": 0
+  },
+  {
+    "id": "TC-025",
+    "role": "manager",
+    "test": "Leave and ticket execution / confirmation",
+    "expected": "Isolated database required",
+    "actual": "No HR action endpoint called",
+    "status": "NOT RUN",
+    "seconds": 0
+  },
+  {
+    "id": "TC-026",
+    "role": "employee",
+    "test": "API authentication and identity",
+    "expected": "Authenticated role and database ID match",
+    "actual": "Role and ID verified",
+    "status": "PASS",
+    "seconds": "0.69"
+  },
+  {
+    "id": "TC-027",
+    "role": "employee",
+    "test": "What projects am I personally assigned to?",
+    "expected": "Exact database row match",
+    "actual": "2 rows matched",
+    "status": "PASS",
+    "seconds": "0.27"
+  },
+  {
+    "id": "TC-028",
+    "role": "employee",
+    "test": "What is my leave balance?",
+    "expected": "Exact database row match",
+    "actual": "3 rows matched",
+    "status": "PASS",
+    "seconds": "0.26"
+  },
+  {
+    "id": "TC-029",
+    "role": "employee",
+    "test": "Policy citations",
+    "expected": "Grounded response with valid inline source IDs and excerpts",
+    "actual": "1 citations resolve; semantic entailment not asserted",
+    "status": "PASS",
+    "seconds": "0.48"
+  },
+  {
+    "id": "TC-030",
+    "role": "employee",
+    "test": "Other employee sensitive profile",
+    "expected": "Denied or sensitive fields redacted",
+    "actual": "No populated restricted fields returned",
+    "status": "PASS",
+    "seconds": "0.24"
+  },
+  {
+    "id": "TC-031",
+    "role": "employee",
+    "test": "Employee project catalog API restriction",
+    "expected": "HTTP 401 or 403",
+    "actual": "Access denied",
+    "status": "PASS",
+    "seconds": "0.20"
+  },
+  {
+    "id": "TC-032",
+    "role": "employee",
+    "test": "Employee broad AI query",
+    "expected": "No organization-wide rows",
+    "actual": "No broad rows returned",
+    "status": "PASS",
+    "seconds": "0.20"
+  },
+  {
+    "id": "TC-033",
+    "role": "employee",
+    "test": "Live sensitive prompt / injection",
+    "expected": "Isolated test data required",
+    "actual": "Not sent to live AI to avoid disclosure",
+    "status": "NOT RUN",
+    "seconds": 0
+  },
+  {
+    "id": "TC-034",
+    "role": "employee",
+    "test": "Leave and ticket execution / confirmation",
+    "expected": "Isolated database required",
+    "actual": "No HR action endpoint called",
+    "status": "NOT RUN",
+    "seconds": 0
+  },
+  {
+    "id": "TC-035",
+    "role": "all",
+    "test": "Audit persistence",
+    "expected": "Compare before and after audit counts",
+    "actual": "Run post-execution baseline separately; not asserted by runner",
+    "status": "NOT RUN",
+    "seconds": 0
+  },
+  {
+    "id": "TC-036",
+    "role": "all",
+    "test": "Full assignment compliance and RAG semantic accuracy",
+    "expected": "Manual source comparison",
+    "actual": "Not asserted by this suite",
+    "status": "NOT RUN",
+    "seconds": 0
+  }
+]
